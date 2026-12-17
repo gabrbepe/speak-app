@@ -185,17 +185,31 @@ function pickVoice() {
   const vs = speechSynthesis.getVoices().filter((v) => v.lang && v.lang.startsWith('en-US'));
   return vs.find((v) => /premium|enhanced/i.test(v.name)) || vs.find((v) => /samantha|ava|allison/i.test(v.name)) || vs[0];
 }
-function speak(text) {
-  speechSynthesis.cancel();
+// Browsers drop an utterance that is queued right after cancel(), or one that
+// gets garbage-collected while waiting; keep a reference and wait a moment.
+let currentUtterance = null;
+function speak(text, retried = false) {
+  const busy = speechSynthesis.speaking || speechSynthesis.pending;
+  if (busy) speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US'; u.rate = state.rate * 0.95;
-  const v = pickVoice(); if (v) u.voice = v;
-  speechSynthesis.speak(u);
+  const v = pickVoice(); if (v && !retried) u.voice = v;
+  let started = false;
+  u.onstart = () => { started = true; };
+  u.onerror = (e) => { if (!retried && e.error !== 'interrupted' && e.error !== 'canceled') speak(text, true); };
+  currentUtterance = u;
+  setTimeout(() => {
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    // if nothing started, try once more with the default voice
+    setTimeout(() => { if (!started && !retried && currentUtterance === u) speak(text, true); }, 1500);
+  }, busy ? 150 : 0);
 }
+speechSynthesis.onvoiceschanged = () => pickVoice();
 
 // ---------- wiring ----------
 $('native').onclick = () => speak(state.content.sentences[state.idx].en);
-$('dPlay').onclick = () => speak($('dWord').textContent);
+$('dPlay').onclick = () => speak($('dWord').textContent.replace(/[^a-zA-Z' ]/g, ''));
 $('mine').onclick = () => { if (state.myAudioUrl) new Audio(state.myAudioUrl).play(); };
 $('rec').onclick = toggleRecord;
 document.querySelectorAll('[data-rate]').forEach((b) => b.onclick = () => {
