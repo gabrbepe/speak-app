@@ -1,0 +1,12 @@
+[
+ {"en":"Nice to meet you, my name is Alex.","es":"Mucho gusto, me llamo Alex.","topic":"Presentarse"},
+ {"en":"I'd like to make an appointment for this Thursday.","es":"Me gustaría pedir una cita para este jueves.","topic":"Llamar al médico"},
+ {"en":"Could you speak a little more slowly, please?","es":"¿Podría hablar un poco más despacio, por favor?","topic":"Llamadas"},
+ {"en":"I think the weather is very nice today.","es":"Creo que el clima está muy agradable hoy.","topic":"Small talk"},
+ {"en":"Can I leave a message for the doctor?","es":"¿Puedo dejar un mensaje para el doctor?","topic":"Llamar al médico"},
+ {"en":"She usually takes the bus to work.","es":"Ella normalmente toma el bus al trabajo.","topic":"Vida diaria"},
+ {"en":"What do you do for a living?","es":"¿A qué te dedicas?","topic":"Small talk"},
+ {"en":"We have a reservation at seven thirty.","es":"Tenemos una reserva a las siete y media.","topic":"Servicios"},
+ {"en":"Sorry, could you repeat that?","es":"Perdón, ¿podría repetir eso?","topic":"Llamadas"},
+ {"en":"Let's grab a coffee this weekend.","es":"Tomemos un café este fin de semana.","topic":"Small talk"}
+]

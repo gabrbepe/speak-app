@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Speak">
+<meta name="theme-color" content="#F3F5F9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Speak · prueba del motor</title>
+<style>
+:root{--bg:#F3F5F9;--ink:#101828;--muted:#475467;--line:#D0D5DD;--accent:#2F4BC7;--accentSoft:#DCE3FB;--good:#067647;--close:#B54708;--bad:#B42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em}
+.sub{font-size:14px;color:var(--muted)}
+.card{background:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+#status{font-size:14px;padding:12px 14px;border-radius:14px;background:#101828;color:#E4E7EC}
+#status[data-kind=ok]{background:#E7F5EC;color:#05532F}
+#status[data-kind=err]{background:#FEF3F2;color:#912018}
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+#score{font-size:28px;font-weight:700;color:var(--accent)}
+#en{margin:0;font-size:24px;line-height:1.45;font-weight:600}
+.w{cursor:pointer;border-radius:4px;text-underline-offset:5px}
+.w.good{color:var(--good)}
+.w.close{color:var(--close);text-decoration:underline dotted}
+.w.bad{color:var(--bad);text-decoration:underline wavy}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px;vertical-align:-1px}
+button{font:inherit;cursor:pointer;border:none;border-radius:14px;min-height:48px;padding:0 16px;font-weight:600;color:var(--ink);background:#fff}
+button:disabled{opacity:.45;cursor:default}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{min-height:44px;border-radius:22px;border:1px solid var(--line);font-weight:500;font-size:14px}
+.pill[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#rec{background:var(--accent);color:#fff;min-height:60px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:18px}
+#rec.on{background:#C4320A;box-shadow:0 0 0 6px #FDE3D7}
+.detail{border:2px solid var(--line)}
+.detail.bad{border-color:#FDA29B}.detail.close{border-color:#FEC84B}.detail.good{border-color:#A6F4C5}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.pair small{display:block;font-size:12px;color:var(--muted)}
+.pair b{font-size:17px;word-break:break-word}
+details{font-size:13px;color:var(--muted)}
+#diag{white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,monospace;margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <div class="sub">Prueba del motor de pronunciación</div>
+    <h1>Habla y compara</h1>
+  </div>
+
+  <div id="status" role="status" aria-live="polite">Cargando…</div>
+
+  <section class="card">
+    <div class="row between"><div class="label" id="topic">&nbsp;</div><div id="score" aria-label="Puntaje"></div></div>
+    <p id="en"></p>
+    <div class="sub" id="es"></div>
+    <div class="legend" id="legend" hidden><span><i style="background:var(--good)"></i>Bien</span><span><i style="background:var(--close)"></i>Casi</span><span><i style="background:var(--bad)"></i>A corregir</span></div>
+  </section>
+
+  <section class="card detail" id="detail" hidden>
+    <div class="row between"><b id="dWord" style="font-size:20px"></b><button class="pill" id="dPlay" aria-label="Escuchar la palabra">Escuchar palabra</button></div>
+    <div class="pair"><div><small>Esperado</small><b id="dExp"></b></div><div><small>Escuchamos</small><b id="dGot"></b></div></div>
+    <div id="dTip" style="font-size:15px"></div>
+  </section>
+
+  <div class="grid2">
+    <button id="native">▶ Voz nativa</button>
+    <button id="mine" disabled>▶ Mi voz</button>
+  </div>
+  <div class="row" style="justify-content:center" role="group" aria-label="Velocidad">
+    <button class="pill" data-rate="0.75" aria-pressed="false">Lento</button>
+    <button class="pill" data-rate="1" aria-pressed="true">Normal</button>
+  </div>
+
+  <button id="rec" disabled><span aria-hidden="true">●</span><span id="recLabel">Grabar</span></button>
+
+  <div class="grid2">
+    <button id="prev">Anterior</button>
+    <button id="next">Siguiente</button>
+  </div>
+
+  <details>
+    <summary>Datos técnicos (para revisar el rendimiento)</summary>
+    <pre id="diag"></pre>
+  </details>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
