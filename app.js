@@ -207,9 +207,23 @@ function speak(text, retried = false) {
 }
 speechSynthesis.onvoiceschanged = () => pickVoice();
 
+// Natural voice: audio pre-generated with Kokoro (open neural voice). Falls back to the phone's voice.
+const player = new Audio();
+player.preload = 'auto';
+function playNatural(src, text) {
+  speechSynthesis.cancel();
+  if (!src) return speak(text);
+  player.pause();
+  player.src = src;
+  player.preservesPitch = true;
+  player.defaultPlaybackRate = state.rate;
+  player.playbackRate = state.rate;
+  player.play().catch(() => speak(text));
+}
+
 // ---------- wiring ----------
-$('native').onclick = () => speak(state.content.sentences[state.idx].en);
-$('dPlay').onclick = () => speak($('dWord').textContent.replace(/[^a-zA-Z' ]/g, ''));
+$('native').onclick = () => { const t = state.content.sentences[state.idx].en; playNatural(state.content.audio?.sentences?.[t], t); };
+$('dPlay').onclick = () => { const w = $('dWord').textContent.toLowerCase().replace(/[^a-z']/g, ''); playNatural(state.content.audio?.words?.[w], w); };
 $('mine').onclick = () => { if (state.myAudioUrl) new Audio(state.myAudioUrl).play(); };
 $('rec').onclick = toggleRecord;
 document.querySelectorAll('[data-rate]').forEach((b) => b.onclick = () => {

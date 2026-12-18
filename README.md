@@ -15,4 +15,5 @@ Prototipo del motor de pronunciación (paso 1 del plan).
 - `index.html`, `app.js`, `scoring.js`: la app (sin paso de compilación).
 - `content.json`: frases y diccionario fonético de esas frases (generado con `tools/build_lexicon.py`).
 - `vendor/`: transformers.js y ONNX Runtime alojados aquí mismo.
-- `tools/`: generador de contenido y pruebas.
+- `audio/`: voz natural pregenerada con [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) (Apache-2.0), voz `af_heart`, para cada frase y palabra (`tools/gen_audio.mjs`).
+- `tools/`: generador de contenido, de audio y pruebas.

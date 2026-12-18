@@ -1,4 +1,4 @@
-const CACHE = 'speak-shell-v1';
+const CACHE = 'speak-shell-v2';
 const SHELL = ['./', './index.html', './app.js', './scoring.js', './content.json', './manifest.webmanifest',
   './vendor/transformers.min.js', './vendor/ort-wasm-simd-threaded.asyncify.mjs', './vendor/ort-wasm-simd-threaded.asyncify.wasm'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
